@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BioTest v5.5 | Calibrado & Detallado</title>
+    <title>BioTest v6.0 | Voice & WakeLock</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;800&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <!-- Tone.js (Audio) -->
+    <!-- Tone.js (Audio FX) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <!-- Chart.js (Graphics) -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -18,76 +18,86 @@
     <style>
         body {
             font-family: 'Outfit', sans-serif;
-            background-color: #f8fafc; /* Light Slate 50 */
-            color: #334155; /* Slate 700 */
+            background-color: #f8fafc;
+            color: #334155;
             min-height: 100vh;
             overflow-x: hidden;
             background-image: 
                 radial-gradient(#e2e8f0 1px, transparent 1px),
                 radial-gradient(#e2e8f0 1px, transparent 1px);
-            background-size: 20px 20px;
-            background-position: 0 0, 10px 10px;
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
         }
 
         .tech-font { font-family: 'Space Grotesk', sans-serif; }
 
         /* Cards - Light Glassmorphism */
         .sensor-card {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
             border: 1px solid rgba(226, 232, 240, 1);
-            box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.05);
-            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             position: relative;
             overflow: hidden;
             border-radius: 1.5rem;
         }
         
         .sensor-active {
-            border-color: #0ea5e9; /* Sky 500 */
-            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
         }
 
         /* Buttons */
         .btn-sensor {
-            background: #0f172a; /* Slate 900 */
+            background: #0f172a;
             color: white;
             border: 1px solid #1e293b;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
             transition: all 0.2s;
         }
         .btn-sensor:active { transform: scale(0.96); background: #334155; }
-        .btn-sensor:hover { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); transform: translateY(-2px); }
-
+        
         .btn-secondary {
             background: white;
-            color: #334155;
-            border: 1px solid #e2e8f0;
+            color: #475569;
+            border: 2px solid #e2e8f0;
         }
         .btn-secondary:hover { border-color: #cbd5e1; background: #f8fafc; }
+        .btn-secondary.selected {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
 
-        /* Inputs - Light Mode */
-        input[type="number"], input[type="text"] {
+        /* Inputs */
+        input[type="number"] {
             background: #f1f5f9;
             border: 2px solid #e2e8f0;
             color: #0f172a;
             font-family: 'Space Grotesk', sans-serif;
             transition: all 0.2s;
         }
-        input:focus { outline: none; border-color: #0ea5e9; background: white; }
+        input:focus { outline: none; border-color: #3b82f6; background: white; }
         
         /* Animations */
-        .slide-enter { animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .slide-enter { animation: slideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         @keyframes slideIn {
-            from { opacity: 0; transform: translateY(20px); }
+            from { opacity: 0; transform: translateY(40px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Typography Accents */
-        .text-accent { color: #0ea5e9; }
-        .bg-accent { background-color: #0ea5e9; }
+        .pulse-ring {
+            position: absolute;
+            border-radius: 50%;
+            animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+        @keyframes ping {
+            75%, 100% { transform: scale(2); opacity: 0; }
+        }
 
         .hidden { display: none !important; }
     </style>
@@ -98,16 +108,16 @@
     <header class="w-full max-w-lg flex justify-between items-center py-6 mb-2">
         <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center shadow-lg shadow-slate-200">
-                <i class="fa-solid fa-dna text-white"></i>
+                <i class="fa-solid fa-heart-pulse text-white"></i>
             </div>
             <div>
-                <h1 class="text-xl font-bold tracking-tight text-slate-900 leading-none">BioTest<span class="text-accent">.Plus</span></h1>
-                <p class="text-[10px] text-slate-400 uppercase tracking-widest tech-font font-bold">Diagnóstico v5.5</p>
+                <h1 class="text-xl font-bold tracking-tight text-slate-900 leading-none">BioTest<span class="text-blue-600">.Voice</span></h1>
+                <p class="text-[10px] text-slate-500 uppercase tracking-widest tech-font font-bold">System v6.0</p>
             </div>
         </div>
         <div id="sensor-status" class="flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-sm">
-            <div class="w-2 h-2 rounded-full bg-slate-300" id="sensor-dot"></div>
-            <span class="text-[10px] font-bold text-slate-400">STANDBY</span>
+            <div class="w-2 h-2 rounded-full bg-slate-300 transition-colors duration-300" id="sensor-dot"></div>
+            <span class="text-[10px] font-bold text-slate-400 transition-colors duration-300">OFFLINE</span>
         </div>
     </header>
 
@@ -116,43 +126,43 @@
 
         <!-- 1. INTRO & PERMISSIONS -->
         <section id="screen-intro" class="slide-enter text-center pt-8">
-            <h2 class="text-4xl font-extrabold mb-4 text-slate-800 tracking-tight">Calibración de Sensores</h2>
+            <h2 class="text-4xl font-extrabold mb-4 text-slate-800 tracking-tight">Laboratorio Biométrico</h2>
             <p class="text-slate-500 mb-8 text-base leading-relaxed max-w-xs mx-auto">
-                Utilizaremos el giroscopio y el sistema háptico de tu dispositivo para un análisis físico real.
+                Activa el sonido. El asistente de voz te guiará a través de las pruebas físicas.
             </p>
 
-            <div class="sensor-card p-8 mb-8 text-center">
-                <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <i class="fa-solid fa-wave-square text-3xl text-blue-500"></i>
+            <div class="sensor-card p-8 mb-6 text-center border-l-4 border-blue-500">
+                <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse">
+                    <i class="fa-solid fa-microphone-lines text-3xl text-blue-500"></i>
                 </div>
                 
-                <p class="text-sm font-medium text-slate-600 mb-6">Requiere acceso a acelerómetros y salida de audio para feedback en tiempo real.</p>
+                <h3 class="text-lg font-bold text-slate-800 mb-2">Permisos Requeridos</h3>
+                <ul class="text-sm text-slate-500 text-left space-y-2 mb-6 bg-slate-50 p-4 rounded-xl">
+                    <li class="flex items-center"><i class="fa-solid fa-check text-green-500 mr-2"></i> Sensores de Movimiento</li>
+                    <li class="flex items-center"><i class="fa-solid fa-check text-green-500 mr-2"></i> Pantalla Activa (Wake Lock)</li>
+                    <li class="flex items-center"><i class="fa-solid fa-check text-green-500 mr-2"></i> Síntesis de Voz (TTS)</li>
+                </ul>
                 
-                <button onclick="requestSensors()" class="btn-sensor w-full py-4 rounded-xl font-bold text-lg flex justify-center items-center gap-3">
+                <button onclick="initializeSystem()" class="btn-sensor w-full py-4 rounded-xl font-bold text-lg flex justify-center items-center gap-3">
                     <i class="fa-solid fa-power-off"></i> Iniciar Sistema
                 </button>
             </div>
-
-            <div class="text-xs text-slate-400 font-medium">
-                <i class="fa-solid fa-volume-high mr-1"></i> SUBE EL VOLUMEN
-            </div>
+            
+            <p class="text-xs text-slate-400 uppercase font-bold tracking-wider">Asegúrate de tener espacio libre</p>
         </section>
 
-        <!-- 2. DATA ENTRY (Manual) -->
+        <!-- 2. DATA ENTRY -->
         <section id="screen-data" class="hidden slide-enter">
             <div class="sensor-card p-6">
                 <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
-                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                        <span class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600 text-sm"><i class="fa-solid fa-user"></i></span>
-                        Perfil del Sujeto
-                    </h3>
-                    <span class="text-xs font-bold bg-slate-100 px-2 py-1 rounded text-slate-500">01 / 04</span>
+                    <h3 class="text-lg font-bold text-slate-800">Calibración de Usuario</h3>
+                    <span class="text-xs font-bold bg-blue-50 text-blue-600 px-2 py-1 rounded">Fase 1</span>
                 </div>
 
                 <div class="space-y-5">
                     <div>
-                        <label class="text-xs text-slate-500 uppercase font-bold mb-2 block ml-1">Edad</label>
-                        <input type="number" id="input-age" class="w-full p-4 rounded-xl text-xl font-bold" placeholder="Ej: 30">
+                        <label class="text-xs text-slate-500 uppercase font-bold mb-2 block ml-1">Edad Cronológica</label>
+                        <input type="number" id="input-age" class="w-full p-4 rounded-xl text-xl font-bold" placeholder="Años">
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
@@ -165,7 +175,7 @@
                         </div>
                     </div>
                     <div>
-                        <label class="text-xs text-slate-500 uppercase font-bold mb-2 block ml-1">Género</label>
+                        <label class="text-xs text-slate-500 uppercase font-bold mb-2 block ml-1">Género Biológico</label>
                         <div class="grid grid-cols-2 gap-3">
                             <button onclick="selectGender(0, this)" class="gender-btn btn-secondary p-4 rounded-xl text-sm font-bold transition-all">Hombre</button>
                             <button onclick="selectGender(1, this)" class="gender-btn btn-secondary p-4 rounded-xl text-sm font-bold transition-all">Mujer</button>
@@ -173,222 +183,243 @@
                     </div>
                 </div>
 
-                <button onclick="goToTest('balance')" class="btn-sensor w-full mt-8 py-4 rounded-xl font-bold shadow-lg shadow-blue-500/20">
-                    Continuar a Pruebas <i class="fa-solid fa-arrow-right ml-2"></i>
+                <button onclick="goToTest('balance')" class="btn-sensor w-full mt-8 py-4 rounded-xl font-bold shadow-lg shadow-blue-500/20 group">
+                    Confirmar Datos <i class="fa-solid fa-chevron-right ml-2 group-hover:translate-x-1 transition-transform"></i>
                 </button>
             </div>
         </section>
 
-        <!-- TEST 1: BALANCE (Gyroscope) -->
+        <!-- TEST 1: BALANCE -->
         <section id="screen-balance" class="hidden slide-enter text-center">
             <div class="sensor-card p-8">
-                <div class="flex justify-between items-start mb-6">
+                <div class="flex items-center justify-between mb-4">
                     <div class="text-left">
-                        <h3 class="text-2xl font-bold text-slate-800">Equilibrio</h3>
-                        <p class="text-xs text-slate-400 font-bold uppercase">Sensor Giroscópico</p>
+                        <h3 class="text-2xl font-bold text-slate-800">Estabilidad</h3>
+                        <p class="text-xs text-cyan-600 font-bold uppercase tracking-wider">Giroscopio de Precisión</p>
                     </div>
-                    <div class="w-10 h-10 bg-cyan-50 rounded-full flex items-center justify-center text-cyan-500">
-                        <i class="fa-solid fa-scale-balanced"></i>
+                    <div class="w-12 h-12 bg-cyan-50 rounded-2xl flex items-center justify-center text-cyan-600">
+                        <i class="fa-solid fa-scale-balanced text-xl"></i>
                     </div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl mb-6 text-left border border-slate-100">
+                    <p class="text-sm text-slate-600 mb-2">
+                        <strong class="text-slate-800 block mb-1"><i class="fa-solid fa-circle-info mr-1"></i> ¿Qué mide esto?</strong>
+                        Evaluamos tu <strong>propiocepción</strong> y la fuerza de tu core. Los micro-temblores indican fatiga neuromuscular o falta de equilibrio central.
+                    </p>
                 </div>
                 
-                <div class="mb-8 py-6 bg-slate-50 rounded-2xl border border-slate-100">
-                    <div class="w-24 h-24 mx-auto bg-white rounded-full flex items-center justify-center border-4 border-slate-200 relative shadow-inner">
-                        <div id="balance-bubble" class="w-5 h-5 bg-cyan-500 rounded-full shadow-lg shadow-cyan-500/50 transition-transform duration-75"></div>
-                        <!-- Crosshair -->
+                <div class="mb-6 py-6 bg-slate-50 rounded-2xl border border-slate-200 relative overflow-hidden">
+                    <div class="w-32 h-32 mx-auto bg-white rounded-full flex items-center justify-center border-4 border-slate-200 relative shadow-inner z-10">
+                        <div id="balance-bubble" class="w-6 h-6 bg-cyan-500 rounded-full shadow-lg shadow-cyan-500/50 transition-transform duration-75"></div>
                         <div class="absolute w-full h-px bg-slate-200 top-1/2 left-0 pointer-events-none"></div>
                         <div class="absolute h-full w-px bg-slate-200 left-1/2 top-0 pointer-events-none"></div>
-                        <!-- Calibrated Text -->
-                        <div id="balance-msg" class="absolute bottom-1 w-full text-[9px] text-slate-400 font-bold uppercase tracking-wide">Esperando...</div>
                     </div>
+                    <div id="balance-msg" class="text-xs font-bold text-slate-400 mt-4 uppercase tracking-wide">Esperando Calibración</div>
                 </div>
 
-                <p class="text-sm text-slate-600 mb-6 font-medium px-4">
-                    1. Ponte a la pata coja.<br>
-                    2. Sostén el móvil en una posición <strong>cómoda y estable</strong>.<br>
-                    3. Al iniciar, usaremos esa posición como "centro".
-                </p>
-
                 <div id="balance-ui-start">
-                    <button onclick="startBalanceTest()" class="btn-sensor w-full py-4 rounded-xl font-bold">
-                        Calibrar e Iniciar (10s)
+                    <button onclick="startBalanceTest()" class="btn-sensor w-full py-4 rounded-xl font-bold text-lg">
+                        Iniciar (10s)
                     </button>
+                    <p class="text-xs text-slate-400 mt-3">Colócate a la pata coja antes de pulsar.</p>
                 </div>
 
                 <div id="balance-ui-running" class="hidden">
-                    <div class="text-5xl font-mono font-bold text-slate-800 mb-2 tracking-tighter" id="balance-timer">10.0</div>
-                    <div class="text-xs text-rose-500 font-bold animate-pulse uppercase">Analizando Micro-Temblores...</div>
+                    <div class="text-6xl font-mono font-bold text-slate-800 mb-2 tracking-tighter" id="balance-timer">10.0</div>
+                    <div class="flex justify-center items-center gap-2">
+                        <span class="w-2 h-2 bg-red-500 rounded-full animate-ping"></span>
+                        <span class="text-xs text-red-500 font-bold uppercase">Grabando Datos...</span>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- TEST 2: JUMPS (Accelerometer) -->
+        <!-- TEST 2: JUMPS -->
         <section id="screen-jumps" class="hidden slide-enter text-center">
             <div class="sensor-card p-8">
-                <div class="flex justify-between items-start mb-6">
+                <div class="flex items-center justify-between mb-4">
                     <div class="text-left">
                         <h3 class="text-2xl font-bold text-slate-800">Potencia</h3>
-                        <p class="text-xs text-slate-400 font-bold uppercase">Acelerómetro 3-Ejes</p>
+                        <p class="text-xs text-amber-600 font-bold uppercase tracking-wider">Acelerómetro 3-Ejes</p>
                     </div>
-                    <div class="w-10 h-10 bg-amber-50 rounded-full flex items-center justify-center text-amber-500">
-                        <i class="fa-solid fa-bolt"></i>
+                    <div class="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-600">
+                        <i class="fa-solid fa-bolt text-xl"></i>
                     </div>
                 </div>
 
-                <div class="mb-6 h-20 flex items-end justify-center gap-1 bg-slate-50 rounded-xl border border-slate-100 p-2 overflow-hidden" id="accel-viz">
+                <div class="bg-slate-50 p-4 rounded-xl mb-6 text-left border border-slate-100">
+                    <p class="text-sm text-slate-600 mb-2">
+                        <strong class="text-slate-800 block mb-1"><i class="fa-solid fa-heart-pulse mr-1"></i> Objetivo Biológico</strong>
+                        Medimos tu <strong>potencia anaeróbica</strong> y capacidad de recuperación cardíaca mediante la detección de impactos G en saltos o sentadillas.
+                    </p>
+                </div>
+
+                <div class="mb-6 h-24 flex items-end justify-center gap-1 bg-slate-900 rounded-xl border border-slate-800 p-3 overflow-hidden relative shadow-inner" id="accel-viz">
                     <!-- Dynamic Bars -->
+                    <div class="absolute top-2 right-2 text-[10px] text-slate-500 font-mono">G-FORCE MONITOR</div>
                 </div>
 
-                <div class="bg-slate-900 rounded-2xl p-6 mb-8 text-white shadow-xl shadow-slate-900/10">
-                    <span class="text-xs text-slate-400 uppercase font-bold">Repeticiones (Saltos/Sentadillas)</span>
-                    <div class="text-7xl font-mono font-bold text-amber-400 mt-2" id="jump-counter">0</div>
+                <div class="flex justify-between items-center bg-white border border-slate-200 rounded-2xl p-4 mb-6 shadow-sm">
+                    <span class="text-xs text-slate-400 uppercase font-bold text-left leading-tight">Repeticiones<br>Detectadas</span>
+                    <div class="text-5xl font-mono font-bold text-amber-500" id="jump-counter">0</div>
                 </div>
 
-                <button id="btn-jump-start" onclick="startJumpTest()" class="btn-sensor w-full py-4 rounded-xl font-bold">
-                    Iniciar Detección (30s)
+                <button id="btn-jump-start" onclick="startJumpTest()" class="btn-sensor w-full py-4 rounded-xl font-bold text-lg">
+                    Comenzar (30s)
                 </button>
-                <div id="jump-timer-display" class="hidden text-3xl font-mono font-bold text-slate-700 mt-4">30s</div>
+                <div id="jump-timer-display" class="hidden text-4xl font-mono font-bold text-slate-700 mt-4">30.0</div>
             </div>
         </section>
 
-        <!-- TEST 3: TAPPING (Touch Speed) -->
+        <!-- TEST 3: TAPPING -->
         <section id="screen-tapping" class="hidden slide-enter text-center">
             <div class="sensor-card p-8">
-                <div class="flex justify-between items-start mb-6">
+                <div class="flex items-center justify-between mb-4">
                     <div class="text-left">
-                        <h3 class="text-2xl font-bold text-slate-800">Reflejos</h3>
-                        <p class="text-xs text-slate-400 font-bold uppercase">Pantalla Táctil</p>
+                        <h3 class="text-2xl font-bold text-slate-800">Neural</h3>
+                        <p class="text-xs text-purple-600 font-bold uppercase tracking-wider">Velocidad de Reacción</p>
                     </div>
-                    <div class="w-10 h-10 bg-purple-50 rounded-full flex items-center justify-center text-purple-500">
-                        <i class="fa-solid fa-fingerprint"></i>
+                    <div class="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center text-purple-600">
+                        <i class="fa-solid fa-brain text-xl"></i>
                     </div>
                 </div>
 
-                <p class="text-sm text-slate-600 mb-6 font-medium">
-                    Usa dos dedos alternos (índice y corazón).<br>
-                    Golpea tan rápido como puedas.
-                </p>
+                <div class="bg-slate-50 p-4 rounded-xl mb-6 text-left border border-slate-100">
+                    <p class="text-sm text-slate-600 mb-2">
+                        <strong class="text-slate-800 block mb-1"><i class="fa-solid fa-microchip mr-1"></i> Análisis SNC</strong>
+                        Evaluamos la <strong>fatiga del Sistema Nervioso Central</strong>. Una baja velocidad indica estrés neurológico o falta de sueño profundo.
+                    </p>
+                </div>
 
                 <div class="relative mb-6">
-                    <button id="tap-btn" ontouchstart="handleTap(event)" onclick="handleTap(event)" class="w-full h-40 bg-slate-100 rounded-2xl border-4 border-slate-200 active:bg-purple-100 active:border-purple-400 transition-all flex items-center justify-center overflow-hidden relative shadow-inner">
-                        <span class="z-10 text-2xl font-black text-slate-300 pointer-events-none uppercase tracking-widest" id="tap-cta">TAP ZONE</span>
+                    <button id="tap-btn" ontouchstart="handleTap(event)" onclick="handleTap(event)" class="w-full h-40 bg-slate-100 rounded-2xl border-4 border-slate-200 active:bg-purple-100 active:border-purple-400 transition-all flex items-center justify-center overflow-hidden relative shadow-inner group">
+                        <span class="z-10 text-3xl font-black text-slate-300 pointer-events-none uppercase tracking-widest group-active:scale-90 transition-transform" id="tap-cta">TAP ZONE</span>
                         <div id="tap-ripple" class="absolute inset-0 bg-purple-500/10 scale-0 rounded-full transition-transform duration-75"></div>
                     </button>
                 </div>
 
-                <div class="flex justify-between items-end px-2">
-                    <div class="text-left">
-                        <div class="text-[10px] text-slate-400 uppercase font-bold">Taps</div>
-                        <div class="text-4xl font-mono font-bold text-purple-600" id="tap-count">0</div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white p-3 rounded-xl border border-slate-200">
+                        <div class="text-[10px] text-slate-400 uppercase font-bold">Total Taps</div>
+                        <div class="text-3xl font-mono font-bold text-purple-600" id="tap-count">0</div>
                     </div>
-                    <div class="text-right">
+                    <div class="bg-white p-3 rounded-xl border border-slate-200">
                         <div class="text-[10px] text-slate-400 uppercase font-bold">Tiempo</div>
-                        <div class="text-4xl font-mono font-bold text-slate-700" id="tap-timer">10.0</div>
+                        <div class="text-3xl font-mono font-bold text-slate-700" id="tap-timer">10.0</div>
                     </div>
                 </div>
                 
-                <button id="tap-start-btn" onclick="startTapTest()" class="btn-sensor w-full mt-8 py-4 rounded-xl font-bold">
-                    Iniciar Test (10s)
+                <button id="tap-start-btn" onclick="startTapTest()" class="btn-sensor w-full mt-6 py-4 rounded-xl font-bold text-lg">
+                    Iniciar (10s)
                 </button>
             </div>
         </section>
 
-        <!-- QUIZ (Compact) -->
-        <section id="screen-quiz" class="hidden slide-enter">
-            <div class="sensor-card p-6">
-                <div class="flex justify-between mb-6 border-b border-slate-100 pb-4">
-                    <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">Fase Final: Hábitos</span>
-                    <span class="text-xs font-mono font-bold text-slate-400" id="quiz-counter">1/10</span>
-                </div>
-                
-                <h3 class="text-xl font-bold text-slate-800 mb-8 min-h-[3rem] leading-tight" id="quiz-question">...</h3>
-                
-                <div class="grid gap-3" id="quiz-options">
-                    <!-- Options injected -->
-                </div>
+        <!-- LOADING & PROCESSING -->
+        <section id="screen-loading" class="hidden text-center pt-24 slide-enter">
+            <div class="relative w-32 h-32 mx-auto mb-8">
+                <div class="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
+                <div class="absolute inset-0 border-4 border-t-blue-600 rounded-full animate-spin"></div>
+                <i class="fa-solid fa-dna absolute inset-0 flex items-center justify-center text-3xl text-slate-400"></i>
             </div>
-        </section>
-
-        <!-- LOADING -->
-        <section id="screen-loading" class="hidden text-center pt-20">
-            <div class="w-24 h-24 mx-auto border-4 border-slate-200 border-t-blue-500 rounded-full animate-spin mb-6"></div>
-            <h2 class="text-xl font-bold text-slate-800">Generando Informe Clínico...</h2>
-            <p class="text-sm text-slate-500 mt-2">Correlacionando sensores con datos...</p>
+            <h2 class="text-2xl font-bold text-slate-800 mb-2">Procesando Biomarcadores</h2>
+            <p class="text-sm text-slate-500 animate-pulse">Analizando estabilidad del giroscopio...</p>
         </section>
 
         <!-- RESULTS -->
         <section id="screen-results" class="hidden slide-enter pb-20">
             <!-- Summary Card -->
-            <div class="bg-white rounded-3xl border border-slate-200 p-8 mb-6 shadow-xl shadow-slate-200/50 text-center relative overflow-hidden">
-                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-400 via-purple-400 to-amber-400"></div>
+            <div class="bg-white rounded-3xl border border-slate-200 p-8 mb-6 shadow-xl shadow-blue-500/10 text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500"></div>
                 
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Estimación Biológica</p>
-                <h1 class="text-7xl font-extrabold text-slate-800 mb-1 tracking-tighter leading-none" id="final-age">--</h1>
-                <p class="text-slate-500 text-sm font-medium mb-8">Años de Esperanza de Vida</p>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Edad Biológica Calculada</p>
                 
-                <div class="inline-flex items-center gap-2 bg-slate-50 px-4 py-2 rounded-full border border-slate-200">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span class="text-xs font-bold text-slate-600" id="bio-age-display">BioEdad: --</span>
+                <div class="flex justify-center items-baseline gap-2 mb-2">
+                    <h1 class="text-8xl font-extrabold text-slate-800 tracking-tighter leading-none" id="final-age">--</h1>
+                    <span class="text-xl text-slate-400 font-medium">años</span>
+                </div>
+                
+                <div class="mt-6 flex justify-center gap-2">
+                    <span id="bio-tag" class="inline-flex items-center gap-2 bg-slate-100 px-4 py-2 rounded-full border border-slate-200 text-sm font-bold text-slate-600">
+                        <i class="fa-solid fa-calculator"></i> Calculando...
+                    </span>
                 </div>
             </div>
 
-            <!-- Chart Container -->
+            <!-- Chart -->
             <div class="sensor-card p-6 mb-6">
-                <h4 class="text-sm font-bold text-slate-700 mb-4 text-center uppercase">Análisis de Rendimiento</h4>
+                <h4 class="text-xs font-bold text-slate-400 mb-4 text-center uppercase tracking-wider">Radar de Rendimiento</h4>
                 <div class="relative h-64 w-full">
                     <canvas id="resultsChart"></canvas>
                 </div>
             </div>
 
-            <!-- Recommendations Container -->
-            <div class="sensor-card p-6 mb-6 bg-blue-50 border-blue-100">
+            <!-- Doctor AI Recommendations -->
+            <div class="sensor-card p-6 mb-6 bg-gradient-to-br from-blue-50 to-white border-blue-100">
                 <div class="flex items-center gap-3 mb-4">
-                    <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white">
-                        <i class="fa-solid fa-stethoscope"></i>
+                    <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
+                        <i class="fa-solid fa-user-doctor"></i>
                     </div>
-                    <h4 class="text-lg font-bold text-slate-800">Diagnóstico & Recomendación</h4>
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-800 uppercase">Diagnóstico IA</h4>
+                        <p class="text-[10px] text-slate-400">Basado en tus sensores</p>
+                    </div>
                 </div>
-                <div id="recommendation-text" class="text-sm text-slate-600 leading-relaxed font-medium">
-                    Analizando datos...
+                <div id="recommendation-text" class="text-sm text-slate-600 leading-relaxed font-medium p-2">
+                    Generando reporte...
                 </div>
             </div>
 
-            <!-- Detailed Stats -->
-            <div class="grid gap-4">
-                <div class="sensor-card p-4 flex justify-between items-center border-l-4 border-cyan-400">
-                    <div>
-                        <div class="text-[10px] text-slate-400 uppercase font-bold">Estabilidad (Core)</div>
-                        <div class="text-lg font-bold text-slate-800" id="res-balance-text">--</div>
-                    </div>
-                    <div class="text-xl font-mono font-bold text-cyan-600" id="res-balance-val">0.0</div>
-                </div>
-
-                <div class="sensor-card p-4 flex justify-between items-center border-l-4 border-amber-400">
-                    <div>
-                        <div class="text-[10px] text-slate-400 uppercase font-bold">Potencia (Cardio)</div>
-                        <div class="text-lg font-bold text-slate-800" id="res-jumps-text">--</div>
-                    </div>
-                    <div class="text-xl font-mono font-bold text-amber-600" id="res-jumps-val">0</div>
-                </div>
-
-                <div class="sensor-card p-4 flex justify-between items-center border-l-4 border-purple-400">
-                    <div>
-                        <div class="text-[10px] text-slate-400 uppercase font-bold">Reflejos (Neural)</div>
-                        <div class="text-lg font-bold text-slate-800" id="res-tap-text">--</div>
-                    </div>
-                    <div class="text-xl font-mono font-bold text-purple-600" id="res-tap-val">0</div>
-                </div>
-            </div>
-
-            <button onclick="location.reload()" class="w-full mt-8 bg-slate-900 text-white p-5 rounded-xl font-bold shadow-lg hover:bg-slate-800 transition transform hover:scale-[1.01]">
-                <i class="fa-solid fa-rotate-right mr-2"></i> NUEVO ANÁLISIS
+            <button onclick="location.reload()" class="w-full mt-4 bg-slate-900 text-white p-5 rounded-2xl font-bold shadow-xl shadow-slate-900/20 hover:bg-slate-800 transition transform hover:scale-[1.02] flex justify-center items-center gap-3">
+                <i class="fa-solid fa-rotate"></i> NUEVO ESCANEO
             </button>
         </section>
 
     </main>
 
     <script>
-        // --- AUDIO ENGINE (TONE.JS) ---
+        // --- SYSTEM CORE: WAKE LOCK & TTS ---
+        let wakeLock = null;
+        let voices = [];
+
+        // Preload voices
+        window.speechSynthesis.onvoiceschanged = () => {
+            voices = window.speechSynthesis.getVoices();
+        };
+
+        // TTS Function
+        function speak(text) {
+            if (!text) return;
+            // Cancel current speech to avoid queue buildup
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-ES';
+            utterance.rate = 1.0; 
+            utterance.pitch = 1.0;
+
+            // Try to find a good Spanish voice
+            const esVoice = voices.find(v => v.lang.includes('es') && !v.name.includes('Google')) || 
+                            voices.find(v => v.lang.includes('es'));
+            if (esVoice) utterance.voice = esVoice;
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Wake Lock Function
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    console.log('Wake Lock active');
+                }
+            } catch (err) {
+                console.log(`${err.name}, ${err.message}`);
+            }
+        }
+
+        // --- AUDIO FX (TONE.JS) ---
         let synth;
         let isAudioInit = false;
 
@@ -396,221 +427,177 @@
             if(isAudioInit) return;
             await Tone.start();
             synth = new Tone.PolySynth(Tone.Synth).toDestination();
-            synth.volume.value = -5;
+            synth.volume.value = -4;
             isAudioInit = true;
-            playSuccess(true); // Short init sound
         }
 
-        function playClick() {
+        function playClick() { if(isAudioInit) synth.triggerAttackRelease("C6", "32n"); }
+        function playPing() { if(isAudioInit) synth.triggerAttackRelease("E5", "16n", Tone.now(), 0.1); }
+        function playBeep() { if(isAudioInit) synth.triggerAttackRelease("A4", "16n"); }
+        function playSuccess() {
             if(!isAudioInit) return;
-            // Short high blip
-            synth.triggerAttackRelease("C6", "32n");
+            const now = Tone.now();
+            synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "4n", now);
         }
 
-        function playPing() {
-            if(!isAudioInit) return;
-            // Radar ping style
-            synth.triggerAttackRelease("E5", "16n", Tone.now(), 0.1);
-        }
-
-        function playSuccess(isShort = false) {
-            if(!isAudioInit) return;
-            if(isShort) {
-                synth.triggerAttackRelease(["C5", "E5"], "8n");
-            } else {
-                // Major Chord
-                const now = Tone.now();
-                synth.triggerAttackRelease("C5", "8n", now);
-                synth.triggerAttackRelease("E5", "8n", now + 0.1);
-                synth.triggerAttackRelease("G5", "8n", now + 0.2);
-                synth.triggerAttackRelease("C6", "4n", now + 0.3);
-            }
-        }
-
-        function playBeep() {
-            if(!isAudioInit) return;
-            synth.triggerAttackRelease("A4", "16n");
-        }
-
-        // --- GLOBAL STATE ---
+        // --- APP LOGIC ---
         const state = {
-            gender: null,
-            age: 0,
-            height: 0,
-            weight: 0,
-            sensors: {
-                balanceScore: 0, 
-                jumps: 0,
-                taps: 0
-            },
-            quizAnswers: [],
-            currQ: 0
+            gender: null, age: 0, height: 0, weight: 0,
+            sensors: { balanceScore: 0, jumps: 0, taps: 0 }
         };
         
-        // Calibration State for Gyro
         let balanceCalibration = { beta: 0, gamma: 0, set: false };
 
-        // --- 1. PERMISSIONS & SETUP ---
-        async function requestSensors() {
-            await initAudio(); // User interaction trigger
+        // 1. INIT
+        async function initializeSystem() {
+            await initAudio();
+            await requestWakeLock();
             
+            // Check Sensors (Try permission or just go)
             if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
                 try {
-                    const permissionState = await DeviceMotionEvent.requestPermission();
-                    if (permissionState === 'granted') {
-                        initSensors();
+                    const permission = await DeviceMotionEvent.requestPermission();
+                    if (permission === 'granted') {
+                        startSensors(false);
                     } else {
-                        alert("Permiso denegado. Modo Simulación.");
-                        initSensors(true);
+                        alert("Sin sensores. Modo Simulación.");
+                        startSensors(true);
                     }
-                } catch (e) {
-                    initSensors(true);
-                }
+                } catch (e) { startSensors(true); }
             } else {
-                initSensors();
+                startSensors(false);
             }
         }
 
-        function initSensors(fallback = false) {
-            const status = document.getElementById('sensor-status');
-            const dot = document.getElementById('sensor-dot');
-            const text = status.querySelector('span');
-
+        function startSensors(fallback) {
+            const statusText = document.querySelector('#sensor-status span');
+            const statusDot = document.querySelector('#sensor-status div');
+            
             if(fallback) {
-                text.innerText = "SIMULATOR";
-                text.className = "text-[10px] font-bold text-amber-500";
-                dot.className = "w-2 h-2 rounded-full bg-amber-400";
+                statusText.innerText = "SIMULACIÓN";
+                statusText.className = "text-[10px] font-bold text-amber-500";
+                statusDot.className = "w-2 h-2 rounded-full bg-amber-400";
             } else {
-                text.innerText = "ACTIVE";
-                text.className = "text-[10px] font-bold text-emerald-500";
-                dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
-                
+                statusText.innerText = "ACTIVO";
+                statusText.className = "text-[10px] font-bold text-green-500";
+                statusDot.className = "w-2 h-2 rounded-full bg-green-400 animate-pulse";
                 window.addEventListener('devicemotion', handleMotion, true);
                 window.addEventListener('deviceorientation', handleOrientation, true);
             }
 
             document.getElementById('screen-intro').classList.add('hidden');
             document.getElementById('screen-data').classList.remove('hidden');
+            
+            speak("Sistema iniciado. Por favor, introduce tus datos biométricos básicos.");
             playClick();
         }
 
+        // 2. DATA ENTRY
         function selectGender(g, btn) {
             playClick();
             state.gender = g;
-            document.querySelectorAll('.gender-btn').forEach(b => {
-                b.classList.remove('bg-blue-600', 'text-white', 'border-transparent', 'shadow-md');
-                b.classList.add('btn-secondary');
-            });
-            btn.classList.remove('btn-secondary');
-            btn.classList.add('bg-blue-600', 'text-white', 'border-transparent', 'shadow-md');
+            document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
         }
 
         function goToTest(testId) {
             playClick();
             if(testId === 'balance') {
-                state.age = parseInt(document.getElementById('input-age').value) || 30;
-                state.height = parseInt(document.getElementById('input-height').value) || 170;
-                state.weight = parseInt(document.getElementById('input-weight').value) || 70;
-                if(state.gender === null) { alert("Selecciona género"); return; }
+                state.age = parseInt(document.getElementById('input-age').value);
+                state.height = parseInt(document.getElementById('input-height').value);
+                state.weight = parseInt(document.getElementById('input-weight').value);
+                
+                if(!state.age || !state.height || !state.weight || state.gender === null) { 
+                    speak("Faltan datos. Por favor completa el formulario.");
+                    return; 
+                }
                 
                 document.getElementById('screen-data').classList.add('hidden');
                 document.getElementById('screen-balance').classList.remove('hidden');
                 
                 window.isBalancePreview = true;
+                speak("Prueba de estabilidad. Ponte a la pata coja y sujeta el móvil contra tu pecho. Pulsa iniciar cuando estés listo.");
             }
         }
 
-        // --- SENSOR LOGIC ---
+        // --- SENSORS ---
         let isMeasuringBalance = false;
         let isMeasuringJumps = false;
         let balanceReadings = [];
         let lastJumpTime = 0;
 
-        function handleOrientation(event) {
+        function handleOrientation(e) {
             if(isMeasuringBalance || window.isBalancePreview) {
-                const rawB = event.beta || 0; 
-                const rawG = event.gamma || 0;
+                const rawB = e.beta || 0; 
+                const rawG = e.gamma || 0;
                 
-                // Calibration Logic
                 if (isMeasuringBalance && !balanceCalibration.set) {
                     balanceCalibration.beta = rawB;
                     balanceCalibration.gamma = rawG;
                     balanceCalibration.set = true;
-                    document.getElementById('balance-msg').innerText = "CALIBRADO - NO TE MUEVAS";
-                    document.getElementById('balance-msg').classList.replace('text-slate-400', 'text-emerald-500');
+                    document.getElementById('balance-msg').innerText = "CALIBRADO - MANTENTE FIRME";
+                    document.getElementById('balance-msg').className = "text-xs font-bold text-green-500 mt-4 uppercase tracking-wide animate-pulse";
                 }
 
-                let b, g;
-                
-                if (isMeasuringBalance && balanceCalibration.set) {
-                    // Relative to start position (The "pull" logic requested)
-                    b = rawB - balanceCalibration.beta;
-                    g = rawG - balanceCalibration.gamma;
-                } else {
-                    // Preview mode: Absolute (Assume typical holding angle ~60deg)
-                    // This helps user find a comfy spot before hitting start
-                    b = rawB - 60;
-                    g = rawG;
-                }
+                let b = isMeasuringBalance && balanceCalibration.set ? rawB - balanceCalibration.beta : rawB - 60;
+                let g = isMeasuringBalance && balanceCalibration.set ? rawG - balanceCalibration.gamma : rawG;
                 
                 const bubble = document.getElementById('balance-bubble');
                 if(bubble) {
-                    const x = Math.max(-40, Math.min(40, g)); 
-                    const y = Math.max(-40, Math.min(40, b)); 
+                    const x = Math.max(-50, Math.min(50, g)); 
+                    const y = Math.max(-50, Math.min(50, b)); 
                     bubble.style.transform = `translate(${x}px, ${y}px)`;
                 }
 
-                if(isMeasuringBalance) {
-                    balanceReadings.push({b, g});
-                }
+                if(isMeasuringBalance) balanceReadings.push({b, g});
             }
         }
 
-        function handleMotion(event) {
+        function handleMotion(e) {
             if(isMeasuringJumps) {
-                const acc = event.accelerationIncludingGravity;
+                const acc = e.accelerationIncludingGravity;
                 if(!acc) return;
                 const mag = Math.sqrt(acc.x*acc.x + acc.y*acc.y + acc.z*acc.z);
                 const gForce = mag / 9.8;
 
-                // Visualizer
-                const bar = document.createElement('div');
-                bar.className = 'w-1 bg-amber-400 mx-px rounded-full';
-                bar.style.height = Math.min(100, (gForce * 20)) + '%';
+                // Visualizer Bar
                 const viz = document.getElementById('accel-viz');
+                const bar = document.createElement('div');
+                bar.className = 'w-1 bg-amber-400 mx-px rounded-full opacity-80';
+                bar.style.height = Math.min(100, (gForce * 15)) + '%';
                 viz.appendChild(bar);
-                if(viz.children.length > 30) viz.removeChild(viz.children[0]);
+                if(viz.children.length > 50) viz.removeChild(viz.children[1]); // Keep text div
 
                 const now = Date.now();
-                if(now - lastJumpTime > 600) { 
-                    if(gForce > 1.6) { 
-                        state.sensors.jumps++;
-                        document.getElementById('jump-counter').innerText = state.sensors.jumps;
-                        lastJumpTime = now;
-                        playPing(); // Sound on jump
-                    }
+                if(now - lastJumpTime > 600 && gForce > 1.6) { 
+                    state.sensors.jumps++;
+                    document.getElementById('jump-counter').innerText = state.sensors.jumps;
+                    lastJumpTime = now;
+                    playPing();
                 }
             }
         }
 
         // --- TEST FLOWS ---
         
-        // 1. BALANCE
+        // TEST 1: BALANCE
         function startBalanceTest() {
             playClick();
             window.isBalancePreview = false;
             isMeasuringBalance = true;
             balanceReadings = [];
-            balanceCalibration.set = false; // Trigger calibration on next sensor read
+            balanceCalibration.set = false;
             
             document.getElementById('balance-ui-start').classList.add('hidden');
             document.getElementById('balance-ui-running').classList.remove('hidden');
 
+            speak("Calibrando. Cierra los ojos. Diez segundos.");
+            
             let timeLeft = 10;
             const timer = setInterval(() => {
                 timeLeft--;
                 document.getElementById('balance-timer').innerText = timeLeft.toFixed(1);
-                if(timeLeft % 1 === 0) playBeep(); // Audio tick
+                if(timeLeft <= 3 && timeLeft > 0) playBeep();
                 
                 if(timeLeft <= 0) {
                     clearInterval(timer);
@@ -621,9 +608,9 @@
 
         function finishBalance() {
             isMeasuringBalance = false;
-            playSuccess(true);
+            playSuccess();
             
-            // Calc variance
+            // Calc Score
             let score = 0;
             if(balanceReadings.length > 10) {
                 let prev = balanceReadings[0];
@@ -634,16 +621,18 @@
                     prev = curr;
                 }
                 score = totalDelta / balanceReadings.length;
-            } else {
-                score = Math.random() * 2 + 0.5; // Sim
-            }
+            } else { score = Math.random() * 2 + 0.5; } // Sim
             state.sensors.balanceScore = score;
             
-            document.getElementById('screen-balance').classList.add('hidden');
-            document.getElementById('screen-jumps').classList.remove('hidden');
+            speak("Prueba completada. Preparando prueba de potencia.");
+            setTimeout(() => {
+                document.getElementById('screen-balance').classList.add('hidden');
+                document.getElementById('screen-jumps').classList.remove('hidden');
+                speak("Sujeta el móvil firmemente. Realiza saltos o sentadillas rápidas durante treinta segundos.");
+            }, 1500);
         }
 
-        // 2. JUMPS
+        // TEST 2: JUMPS
         function startJumpTest() {
             playClick();
             isMeasuringJumps = true;
@@ -651,23 +640,28 @@
             document.getElementById('btn-jump-start').classList.add('hidden');
             document.getElementById('jump-timer-display').classList.remove('hidden');
 
+            speak("Comenzando en 3, 2, 1, ¡Ya!");
+            
             let timeLeft = 30;
             const timer = setInterval(() => {
                 timeLeft--;
-                document.getElementById('jump-timer-display').innerText = timeLeft + "s";
+                document.getElementById('jump-timer-display').innerText = timeLeft.toFixed(1);
+                if(timeLeft === 15) speak("Quedan quince segundos.");
                 if(timeLeft <= 5 && timeLeft > 0) playBeep();
 
                 if(timeLeft <= 0) {
                     clearInterval(timer);
                     isMeasuringJumps = false;
-                    playSuccess(true);
+                    playSuccess();
+                    speak("Tiempo. Última prueba: Velocidad neural.");
                     document.getElementById('screen-jumps').classList.add('hidden');
                     document.getElementById('screen-tapping').classList.remove('hidden');
+                    speak("Usa dos dedos. Golpea la pantalla lo más rápido posible.");
                 }
             }, 1000);
         }
 
-        // 3. TAPPING
+        // TEST 3: TAPPING
         let tapActive = false;
         function startTapTest() {
             if(tapActive) return;
@@ -676,9 +670,10 @@
             state.sensors.taps = 0;
             document.getElementById('tap-count').innerText = 0;
             document.getElementById('tap-start-btn').classList.add('opacity-50', 'pointer-events-none');
-            
-            document.getElementById('tap-cta').innerText = "GO!";
-            document.getElementById('tap-cta').className = "z-10 text-6xl font-black text-purple-200 pointer-events-none animate-pulse";
+            document.getElementById('tap-cta').innerText = "¡DALE!";
+            document.getElementById('tap-cta').className = "z-10 text-6xl font-black text-purple-500 pointer-events-none animate-pulse";
+
+            speak("¡Ya!");
 
             let timeLeft = 10;
             const timer = setInterval(() => {
@@ -687,8 +682,10 @@
                 if(timeLeft <= 0) {
                     clearInterval(timer);
                     tapActive = false;
-                    playSuccess(true);
-                    finishTapping();
+                    playSuccess();
+                    // DIRECTLY TO CALCULATION - NO QUIZ
+                    speak("Pruebas finalizadas. Calculando edad biológica.");
+                    calcFinal();
                 }
             }, 100);
         }
@@ -698,189 +695,97 @@
             e.preventDefault(); 
             state.sensors.taps++;
             document.getElementById('tap-count').innerText = state.sensors.taps;
+            if(isAudioInit && state.sensors.taps % 5 === 0) synth.triggerAttackRelease("C6", "64n");
             
-            // Audio Feedback on tap
-            // Pitch goes up slightly as you tap more
-            if(isAudioInit && state.sensors.taps % 5 === 0) {
-                 synth.triggerAttackRelease("C6", "64n");
-            }
-
-            // Visual
             const btn = document.getElementById('tap-btn');
-            btn.style.transform = "scale(0.98)";
+            btn.style.transform = "scale(0.97)";
             setTimeout(() => btn.style.transform = "scale(1)", 50);
-        }
-
-        function finishTapping() {
-            document.getElementById('screen-tapping').classList.add('hidden');
-            document.getElementById('screen-quiz').classList.remove('hidden');
-            renderQuiz();
-        }
-
-        // --- QUIZ ---
-        const quizData = [
-            { t: "¿Fumas?", o: [{t:"No",v:0}, {t:"Sí",v:-5}, {t:"Social",v:-2}] },
-            { t: "¿Bebes alcohol?", o: [{t:"No",v:0}, {t:"Moderado",v:-2}, {t:"Mucho",v:-6}] },
-            { t: "¿Duermes 7-8h?", o: [{t:"Sí",v:2}, {t:"No",v:-3}] },
-            { t: "¿Estrés diario?", o: [{t:"Bajo",v:1}, {t:"Alto",v:-4}] },
-            { t: "¿Familia longeva?", o: [{t:"Sí (>85)",v:3}, {t:"No",v:0}] },
-            { t: "¿Comes verdura?", o: [{t:"Diario",v:2}, {t:"Poco",v:-2}] },
-            { t: "¿Presión Arterial?", o: [{t:"Normal",v:0}, {t:"Alta",v:-4}, {t:"No sé",v:-1}] },
-            { t: "¿Tomas azúcar?", o: [{t:"Poco",v:1}, {t:"Mucho",v:-3}] },
-            { t: "¿Vida Social?", o: [{t:"Activa",v:1}, {t:"Solitaria",v:-2}] },
-            { t: "¿Tienes propósito?", o: [{t:"Sí",v:2}, {t:"No",v:0}] }
-        ];
-
-        function renderQuiz() {
-            if(state.currQ >= quizData.length) {
-                calcFinal();
-                return;
-            }
-            const q = quizData[state.currQ];
-            document.getElementById('quiz-counter').innerText = (state.currQ + 1) + "/" + quizData.length;
-            document.getElementById('quiz-question').innerText = q.t;
-            
-            const area = document.getElementById('quiz-options');
-            area.innerHTML = '';
-            q.o.forEach(opt => {
-                const btn = document.createElement('button');
-                btn.className = "w-full bg-white p-4 rounded-xl text-left border border-slate-200 hover:border-blue-400 hover:bg-blue-50 transition font-medium text-slate-700 shadow-sm mb-2";
-                btn.innerText = opt.t;
-                btn.onclick = () => {
-                    playClick();
-                    state.quizAnswers.push(opt.v);
-                    state.currQ++;
-                    renderQuiz();
-                };
-                area.appendChild(btn);
-            });
         }
 
         // --- FINAL RESULTS ---
         function calcFinal() {
-            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-tapping').classList.add('hidden');
             document.getElementById('screen-loading').classList.remove('hidden');
 
             setTimeout(() => {
-                playSuccess(false); // Play full victory sound
-                
-                // Logic
+                // Logic based purely on physical sensors + input age
                 let base = state.gender === 1 ? 85 : 80;
-                const quizMod = state.quizAnswers.reduce((a,b)=>a+b, 0);
-                
                 let sensorMod = 0;
-                let balText = "Normal";
-                let jumpText = "Medio";
-                let tapText = "Normal";
-
-                // Scores for Chart (0-100)
-                let s_bal = 50;
-                let s_pow = 50;
-                let s_ref = 50;
                 
-                // Detailed analysis strings
-                let recommendations = [];
+                // Detailed analysis
+                let recs = [];
+                let s_bal = 50, s_pow = 50, s_ref = 50;
 
-                // Balance Analysis
+                // Balance
                 if(state.sensors.balanceScore < 0.8) { 
-                    sensorMod += 2; 
-                    balText = "Excelente"; 
-                    s_bal=95;
+                    sensorMod += 3; s_bal=95;
                 } else if(state.sensors.balanceScore > 2.0) { 
-                    sensorMod -= 2; 
-                    balText = "Bajo"; 
-                    s_bal=35;
-                    recommendations.push("<strong>Estabilidad:</strong> Tu control propioceptivo es bajo. Se recomienda incorporar Yoga, Pilates o ejercicios sobre una pierna (unilateral) para fortalecer tobillos y core.");
-                } else {
-                    s_bal = 70;
-                }
+                    sensorMod -= 3; s_bal=35;
+                    recs.push("⚠️ <strong>Estabilidad Baja:</strong> Tu core necesita refuerzo urgente. El riesgo de caídas o lesiones es alto. Recomendación: Planchas abdominales diarias.");
+                } else { s_bal = 70; }
 
-                // Jumps Analysis
+                // Jumps
                 if(state.sensors.jumps > 25) { 
-                    sensorMod += 2; 
-                    jumpText = "Alto"; 
-                    s_pow=90; 
+                    sensorMod += 3; s_pow=90; 
                 } else if(state.sensors.jumps < 12) { 
-                    sensorMod -= 1; 
-                    jumpText = "Bajo"; 
-                    s_pow=40;
-                    recommendations.push("<strong>Cardio/Potencia:</strong> Baja resistencia anaeróbica. Introduce entrenamientos HIIT o saltos a la comba 2 veces por semana para mejorar la salud cardíaca.");
-                } else {
-                    s_pow = 65;
-                }
+                    sensorMod -= 2; s_pow=40;
+                    recs.push("⚠️ <strong>Potencia Débil:</strong> Tu corazón tarda en recuperar. Necesitas entrenar intervalos de alta intensidad (HIIT).");
+                } else { s_pow = 65; }
 
-                // Taps Analysis
-                if(state.sensors.taps > 55) { 
-                    sensorMod += 1; 
-                    tapText = "Rápido"; 
-                    s_ref=85; 
+                // Taps
+                if(state.sensors.taps > 60) { 
+                    sensorMod += 2; s_ref=90; 
                 } else if(state.sensors.taps < 35) { 
-                    sensorMod -= 1; 
-                    tapText = "Lento"; 
-                    s_ref=40;
-                    recommendations.push("<strong>Sistema Nervioso:</strong> Velocidad de reacción lenta. Puede indicar fatiga crónica o falta de sueño de calidad. Considera revisar tu higiene del sueño.");
-                } else {
-                    s_ref = 60;
-                }
+                    sensorMod -= 2; s_ref=40;
+                    recs.push("⚠️ <strong>Fatiga Neural:</strong> Reflejos lentos. Puede deberse a estrés crónico, falta de sueño o deshidratación.");
+                } else { s_ref = 60; }
 
-                // General Fallback
-                if(recommendations.length === 0) {
-                    recommendations.push("<strong>¡Enhorabuena!</strong> Tus métricas están equilibradas. Mantén tu rutina actual e intenta incrementar ligeramente la intensidad para alcanzar niveles de atleta.");
-                }
+                // Default Rec
+                if(recs.length === 0) recs.push("✅ <strong>Estado Óptimo:</strong> Tus sistemas están sincronizados. Mantén este nivel de actividad.");
 
-                let finalAge = base + quizMod + sensorMod;
-                if(finalAge > 100) finalAge = 100;
-                if(finalAge < state.age) finalAge = state.age + 1;
-                const bioAge = state.age - (sensorMod + (quizMod * 0.5));
-
-                // DOM Updates
-                document.getElementById('final-age').innerText = Math.floor(finalAge);
-                document.getElementById('bio-age-display').innerText = "BioEdad: " + Math.floor(bioAge);
-                document.getElementById('res-balance-text').innerText = balText;
-                document.getElementById('res-balance-val').innerText = state.sensors.balanceScore.toFixed(2);
-                document.getElementById('res-jumps-text').innerText = jumpText;
-                document.getElementById('res-jumps-val').innerText = state.sensors.jumps;
-                document.getElementById('res-tap-text').innerText = tapText;
-                document.getElementById('res-tap-val').innerText = state.sensors.taps;
+                // Calculate Bio Age
+                let bioAge = state.age - (sensorMod * 1.5); // Multiplier ensures sensors have impact
+                if(bioAge < 18) bioAge = 18; // Cap
                 
-                // Inject Recommendations
-                document.getElementById('recommendation-text').innerHTML = recommendations.join("<br><br>");
+                // Display
+                document.getElementById('final-age').innerText = Math.floor(bioAge);
+                const diff = state.age - Math.floor(bioAge);
+                let diffText = diff > 0 ? `-${diff} años` : `+${Math.abs(diff)} años`;
+                document.getElementById('bio-tag').innerHTML = diff > 0 
+                    ? `<i class="fa-solid fa-arrow-trend-down text-green-500"></i> ${diffText} vs Real`
+                    : `<i class="fa-solid fa-arrow-trend-up text-red-500"></i> ${diffText} vs Real`;
 
-                // Chart.js
+                document.getElementById('recommendation-text').innerHTML = recs.join("<br><br>");
+
+                // Speak Result
+                if(diff > 0) speak(`Análisis completo. Tu edad biológica es ${Math.floor(bioAge)} años. Estás más joven que tu edad real. ¡Buen trabajo!`);
+                else speak(`Análisis completo. Tu edad biológica es ${Math.floor(bioAge)} años. Detectamos áreas de mejora.`);
+
+                // Chart
                 const ctx = document.getElementById('resultsChart').getContext('2d');
                 new Chart(ctx, {
                     type: 'radar',
                     data: {
-                        labels: ['Estabilidad (Core)', 'Potencia (Cardio)', 'Reflejos (Neuro)'],
+                        labels: ['Estabilidad', 'Potencia', 'Neural'],
                         datasets: [{
-                            label: 'Tu Rendimiento',
+                            label: 'Tu Nivel',
                             data: [s_bal, s_pow, s_ref],
-                            fill: true,
-                            backgroundColor: 'rgba(14, 165, 233, 0.2)',
-                            borderColor: 'rgb(14, 165, 233)',
-                            pointBackgroundColor: 'rgb(14, 165, 233)',
-                            pointBorderColor: '#fff',
-                            pointHoverBackgroundColor: '#fff',
-                            pointHoverBorderColor: 'rgb(14, 165, 233)'
+                            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                            borderColor: '#3b82f6',
+                            pointBackgroundColor: '#3b82f6',
+                            borderWidth: 2
                         }]
                     },
                     options: {
-                        elements: { line: { borderWidth: 3 } },
-                        scales: {
-                            r: {
-                                angleLines: { display: true },
-                                suggestedMin: 0,
-                                suggestedMax: 100,
-                                ticks: { display: false } // clean look
-                            }
-                        }
+                        scales: { r: { suggestedMin: 0, suggestedMax: 100, ticks: { display: false } } },
+                        plugins: { legend: { display: false } }
                     }
                 });
 
                 document.getElementById('screen-loading').classList.add('hidden');
                 document.getElementById('screen-results').classList.remove('hidden');
 
-            }, 2500);
+            }, 2000);
         }
     </script>
 </body>
