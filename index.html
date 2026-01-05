@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BioTest v5 | Audio & Gráficos</title>
+    <title>BioTest v5.5 | Calibrado & Detallado</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome -->
@@ -33,10 +33,10 @@
 
         /* Cards - Light Glassmorphism */
         .sensor-card {
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.9);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(226, 232, 240, 0.8);
-            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(226, 232, 240, 1);
+            box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.05);
             transition: all 0.3s ease;
             position: relative;
             overflow: hidden;
@@ -46,19 +46,6 @@
         .sensor-active {
             border-color: #0ea5e9; /* Sky 500 */
             box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
-        }
-
-        /* Sensor Visualizers */
-        .wave-line {
-            width: 4px;
-            background: #0ea5e9;
-            margin: 0 2px;
-            border-radius: 2px;
-            animation: wave 1s infinite ease-in-out;
-        }
-        @keyframes wave {
-            0%, 100% { height: 10px; opacity: 0.5; }
-            50% { height: 30px; opacity: 1; }
         }
 
         /* Buttons */
@@ -114,8 +101,8 @@
                 <i class="fa-solid fa-dna text-white"></i>
             </div>
             <div>
-                <h1 class="text-xl font-bold tracking-tight text-slate-900 leading-none">BioTest<span class="text-accent">.Pro</span></h1>
-                <p class="text-[10px] text-slate-400 uppercase tracking-widest tech-font font-bold">Clinical_Grade_v5</p>
+                <h1 class="text-xl font-bold tracking-tight text-slate-900 leading-none">BioTest<span class="text-accent">.Plus</span></h1>
+                <p class="text-[10px] text-slate-400 uppercase tracking-widest tech-font font-bold">Diagnóstico v5.5</p>
             </div>
         </div>
         <div id="sensor-status" class="flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-sm">
@@ -211,25 +198,26 @@
                         <!-- Crosshair -->
                         <div class="absolute w-full h-px bg-slate-200 top-1/2 left-0 pointer-events-none"></div>
                         <div class="absolute h-full w-px bg-slate-200 left-1/2 top-0 pointer-events-none"></div>
+                        <!-- Calibrated Text -->
+                        <div id="balance-msg" class="absolute bottom-1 w-full text-[9px] text-slate-400 font-bold uppercase tracking-wide">Esperando...</div>
                     </div>
-                    <p class="text-xs font-bold text-slate-400 mt-4 uppercase tracking-wide">Nivelador Digital</p>
                 </div>
 
                 <p class="text-sm text-slate-600 mb-6 font-medium px-4">
                     1. Ponte a la pata coja.<br>
-                    2. Sostén el móvil <strong>plano en el pecho</strong>.<br>
-                    3. Cierra los ojos al oír el pitido.
+                    2. Sostén el móvil en una posición <strong>cómoda y estable</strong>.<br>
+                    3. Al iniciar, usaremos esa posición como "centro".
                 </p>
 
                 <div id="balance-ui-start">
                     <button onclick="startBalanceTest()" class="btn-sensor w-full py-4 rounded-xl font-bold">
-                        Comenzar Test (10s)
+                        Calibrar e Iniciar (10s)
                     </button>
                 </div>
 
                 <div id="balance-ui-running" class="hidden">
                     <div class="text-5xl font-mono font-bold text-slate-800 mb-2 tracking-tighter" id="balance-timer">10.0</div>
-                    <div class="text-xs text-rose-500 font-bold animate-pulse uppercase">Analizando Estabilidad...</div>
+                    <div class="text-xs text-rose-500 font-bold animate-pulse uppercase">Analizando Micro-Temblores...</div>
                 </div>
             </div>
         </section>
@@ -324,8 +312,8 @@
         <!-- LOADING -->
         <section id="screen-loading" class="hidden text-center pt-20">
             <div class="w-24 h-24 mx-auto border-4 border-slate-200 border-t-blue-500 rounded-full animate-spin mb-6"></div>
-            <h2 class="text-xl font-bold text-slate-800">Generando Informe...</h2>
-            <p class="text-sm text-slate-500 mt-2">Compilando datos biométricos</p>
+            <h2 class="text-xl font-bold text-slate-800">Generando Informe Clínico...</h2>
+            <p class="text-sm text-slate-500 mt-2">Correlacionando sensores con datos...</p>
         </section>
 
         <!-- RESULTS -->
@@ -352,11 +340,24 @@
                 </div>
             </div>
 
+            <!-- Recommendations Container -->
+            <div class="sensor-card p-6 mb-6 bg-blue-50 border-blue-100">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white">
+                        <i class="fa-solid fa-stethoscope"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-800">Diagnóstico & Recomendación</h4>
+                </div>
+                <div id="recommendation-text" class="text-sm text-slate-600 leading-relaxed font-medium">
+                    Analizando datos...
+                </div>
+            </div>
+
             <!-- Detailed Stats -->
             <div class="grid gap-4">
                 <div class="sensor-card p-4 flex justify-between items-center border-l-4 border-cyan-400">
                     <div>
-                        <div class="text-[10px] text-slate-400 uppercase font-bold">Estabilidad</div>
+                        <div class="text-[10px] text-slate-400 uppercase font-bold">Estabilidad (Core)</div>
                         <div class="text-lg font-bold text-slate-800" id="res-balance-text">--</div>
                     </div>
                     <div class="text-xl font-mono font-bold text-cyan-600" id="res-balance-val">0.0</div>
@@ -364,7 +365,7 @@
 
                 <div class="sensor-card p-4 flex justify-between items-center border-l-4 border-amber-400">
                     <div>
-                        <div class="text-[10px] text-slate-400 uppercase font-bold">Potencia</div>
+                        <div class="text-[10px] text-slate-400 uppercase font-bold">Potencia (Cardio)</div>
                         <div class="text-lg font-bold text-slate-800" id="res-jumps-text">--</div>
                     </div>
                     <div class="text-xl font-mono font-bold text-amber-600" id="res-jumps-val">0</div>
@@ -372,7 +373,7 @@
 
                 <div class="sensor-card p-4 flex justify-between items-center border-l-4 border-purple-400">
                     <div>
-                        <div class="text-[10px] text-slate-400 uppercase font-bold">Reflejos</div>
+                        <div class="text-[10px] text-slate-400 uppercase font-bold">Reflejos (Neural)</div>
                         <div class="text-lg font-bold text-slate-800" id="res-tap-text">--</div>
                     </div>
                     <div class="text-xl font-mono font-bold text-purple-600" id="res-tap-val">0</div>
@@ -445,6 +446,9 @@
             quizAnswers: [],
             currQ: 0
         };
+        
+        // Calibration State for Gyro
+        let balanceCalibration = { beta: 0, gamma: 0, set: false };
 
         // --- 1. PERMISSIONS & SETUP ---
         async function requestSensors() {
@@ -524,13 +528,35 @@
 
         function handleOrientation(event) {
             if(isMeasuringBalance || window.isBalancePreview) {
-                const b = event.beta || 0; 
-                const g = event.gamma || 0;
+                const rawB = event.beta || 0; 
+                const rawG = event.gamma || 0;
+                
+                // Calibration Logic
+                if (isMeasuringBalance && !balanceCalibration.set) {
+                    balanceCalibration.beta = rawB;
+                    balanceCalibration.gamma = rawG;
+                    balanceCalibration.set = true;
+                    document.getElementById('balance-msg').innerText = "CALIBRADO - NO TE MUEVAS";
+                    document.getElementById('balance-msg').classList.replace('text-slate-400', 'text-emerald-500');
+                }
+
+                let b, g;
+                
+                if (isMeasuringBalance && balanceCalibration.set) {
+                    // Relative to start position (The "pull" logic requested)
+                    b = rawB - balanceCalibration.beta;
+                    g = rawG - balanceCalibration.gamma;
+                } else {
+                    // Preview mode: Absolute (Assume typical holding angle ~60deg)
+                    // This helps user find a comfy spot before hitting start
+                    b = rawB - 60;
+                    g = rawG;
+                }
                 
                 const bubble = document.getElementById('balance-bubble');
                 if(bubble) {
                     const x = Math.max(-40, Math.min(40, g)); 
-                    const y = Math.max(-40, Math.min(40, b - 60)); // holding upright-ish
+                    const y = Math.max(-40, Math.min(40, b)); 
                     bubble.style.transform = `translate(${x}px, ${y}px)`;
                 }
 
@@ -575,6 +601,7 @@
             window.isBalancePreview = false;
             isMeasuringBalance = true;
             balanceReadings = [];
+            balanceCalibration.set = false; // Trigger calibration on next sensor read
             
             document.getElementById('balance-ui-start').classList.add('hidden');
             document.getElementById('balance-ui-running').classList.remove('hidden');
@@ -750,28 +777,63 @@
                 let s_bal = 50;
                 let s_pow = 50;
                 let s_ref = 50;
+                
+                // Detailed analysis strings
+                let recommendations = [];
 
-                // Balance
-                if(state.sensors.balanceScore < 0.8) { sensorMod += 2; balText = "Excelente"; s_bal=90; }
-                else if(state.sensors.balanceScore > 2.5) { sensorMod -= 2; balText = "Bajo"; s_bal=30; }
-                else s_bal = 60;
+                // Balance Analysis
+                if(state.sensors.balanceScore < 0.8) { 
+                    sensorMod += 2; 
+                    balText = "Excelente"; 
+                    s_bal=95;
+                } else if(state.sensors.balanceScore > 2.0) { 
+                    sensorMod -= 2; 
+                    balText = "Bajo"; 
+                    s_bal=35;
+                    recommendations.push("<strong>Estabilidad:</strong> Tu control propioceptivo es bajo. Se recomienda incorporar Yoga, Pilates o ejercicios sobre una pierna (unilateral) para fortalecer tobillos y core.");
+                } else {
+                    s_bal = 70;
+                }
 
-                // Jumps
-                if(state.sensors.jumps > 25) { sensorMod += 2; jumpText = "Alto"; s_pow=90; }
-                else if(state.sensors.jumps < 12) { sensorMod -= 1; jumpText = "Bajo"; s_pow=40; }
-                else s_pow = 65;
+                // Jumps Analysis
+                if(state.sensors.jumps > 25) { 
+                    sensorMod += 2; 
+                    jumpText = "Alto"; 
+                    s_pow=90; 
+                } else if(state.sensors.jumps < 12) { 
+                    sensorMod -= 1; 
+                    jumpText = "Bajo"; 
+                    s_pow=40;
+                    recommendations.push("<strong>Cardio/Potencia:</strong> Baja resistencia anaeróbica. Introduce entrenamientos HIIT o saltos a la comba 2 veces por semana para mejorar la salud cardíaca.");
+                } else {
+                    s_pow = 65;
+                }
 
-                // Taps
-                if(state.sensors.taps > 55) { sensorMod += 1; tapText = "Rápido"; s_ref=85; }
-                else if(state.sensors.taps < 35) { sensorMod -= 1; tapText = "Lento"; s_ref=40; }
-                else s_ref = 60;
+                // Taps Analysis
+                if(state.sensors.taps > 55) { 
+                    sensorMod += 1; 
+                    tapText = "Rápido"; 
+                    s_ref=85; 
+                } else if(state.sensors.taps < 35) { 
+                    sensorMod -= 1; 
+                    tapText = "Lento"; 
+                    s_ref=40;
+                    recommendations.push("<strong>Sistema Nervioso:</strong> Velocidad de reacción lenta. Puede indicar fatiga crónica o falta de sueño de calidad. Considera revisar tu higiene del sueño.");
+                } else {
+                    s_ref = 60;
+                }
+
+                // General Fallback
+                if(recommendations.length === 0) {
+                    recommendations.push("<strong>¡Enhorabuena!</strong> Tus métricas están equilibradas. Mantén tu rutina actual e intenta incrementar ligeramente la intensidad para alcanzar niveles de atleta.");
+                }
 
                 let finalAge = base + quizMod + sensorMod;
                 if(finalAge > 100) finalAge = 100;
                 if(finalAge < state.age) finalAge = state.age + 1;
                 const bioAge = state.age - (sensorMod + (quizMod * 0.5));
 
-                // DOM
+                // DOM Updates
                 document.getElementById('final-age').innerText = Math.floor(finalAge);
                 document.getElementById('bio-age-display').innerText = "BioEdad: " + Math.floor(bioAge);
                 document.getElementById('res-balance-text').innerText = balText;
@@ -780,6 +842,9 @@
                 document.getElementById('res-jumps-val').innerText = state.sensors.jumps;
                 document.getElementById('res-tap-text').innerText = tapText;
                 document.getElementById('res-tap-val').innerText = state.sensors.taps;
+                
+                // Inject Recommendations
+                document.getElementById('recommendation-text').innerHTML = recommendations.join("<br><br>");
 
                 // Chart.js
                 const ctx = document.getElementById('resultsChart').getContext('2d');
